@@ -7,7 +7,12 @@ final class RightOptionTap {
   private var timer: Timer?, downAt: TimeInterval = 0, down = false, spoiled = false
   private let src = CGEventSourceStateID.combinedSessionState
 
-  func start() { poll(every: 1.0 / 50) }
+  private var awake: NSObjectProtocol?
+  func start() {
+    // Without this, App Nap slows the timer and taps get missed.
+    awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching for the pause key")
+    poll(every: 1.0 / 50)
+  }
   private func poll(every s: TimeInterval) {
     timer?.invalidate()
     let t = Timer(timeInterval: s, repeats: true) { [weak self] _ in self?.tick() }

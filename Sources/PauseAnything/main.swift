@@ -13,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var item: NSStatusItem!, key: HotKey!, watchdog: Watchdog?
   var sessions: [pid_t: Session] = [:]
   let tap = RightOptionTap()
-  let menu = NSMenu()
+  let menu = NSMenu(), shield = KeyShield()
 
   func applicationDidFinishLaunching(_ n: Notification) {
     item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -21,6 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     watchdog = Watchdog()
     key = HotKey(key: .p, modifiers: [.control, .option])
     key.keyDownHandler = { [weak self] in self?.toggle() }
+    shield.onEsc = { [weak self] in
+      if let self, let a = NSWorkspace.shared.frontmostApplication, let s = self.sessions[a.processIdentifier] { self.thaw(s) }
+    }
+    NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in self?.updateShield() }
     tap.onTap = { [weak self] in self?.toggle() }
     tap.start()
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] n in
@@ -48,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     let s = Session(app, procs)
     sessions[app.processIdentifier] = s
+    updateShield()
     showIce(s)                                   // ice first, so input never reaches the frozen app
     guard Freezer.freeze(procs) else { drop(app.processIdentifier); return say("\(app.localizedName ?? "That app") wouldn't let me pause it.") }
     refresh()
@@ -60,8 +65,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       p.ignoresMouseEvents = true
       if let v = p.contentView as? IceView { v.crack { p.orderOut(nil) } } else { p.orderOut(nil) }
     }
-    s.panels.first?.resignKey()
-    s.app.activate()
     refresh()
   }
   func drop(_ pid: pid_t) {
@@ -88,20 +91,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       p.collectionBehavior = [.fullScreenAuxiliary, .ignoresCycle]
       p.onThaw = { [weak self, weak s] in if let s { self?.thaw(s) } }
       if let v = IceView(ice: NSRect(origin: .zero, size: f.size)) {
-        p.contentView = v; v.wantsLayer = true; v.layer?.cornerRadius = 10; v.layer?.masksToBounds = true
+        p.contentView = v; v.wantsLayer = true; v.layer?.cornerRadius = NSScreen.screens.contains { $0.frame.size == f.size } ? 0 : 10; v.layer?.masksToBounds = true
       }
       p.level = NSWindow.Level(rawValue: layer)
       p.order(.above, relativeTo: num)
       s.panels.append(p)
     }
-    s.panels.first?.makeKey()
   }
 
   func say(_ text: String) {
     item.button?.title = " " + text
     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.item.button?.title = "" }
   }
+  /// Only while a frozen app is in front, so every other app types normally.
+  func updateShield() {
+    let f = NSWorkspace.shared.frontmostApplication?.processIdentifier
+    shield.set(f.map { sessions[$0] != nil } ?? false)
+  }
   func refresh() {
+    updateShield()
     item.button?.image = NSImage(systemSymbolName: sessions.isEmpty ? "pause.circle" : "snowflake", accessibilityDescription: "Pause")
     item.button?.imagePosition = .imageLeading
   }

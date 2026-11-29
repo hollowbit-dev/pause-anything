@@ -3,11 +3,9 @@ import MetalKit
 
 final class IcePanel: NSPanel {
   var onThaw: (() -> Void)?
-  override var canBecomeKey: Bool { true }
+  override var canBecomeKey: Bool { false }     // focus must stay with the game
   override func mouseDown(with e: NSEvent) { onThaw?() }
   override func rightMouseDown(with e: NSEvent) {}
-  override func keyDown(with e: NSEvent) { if e.keyCode == 53 { onThaw?() } }       // Esc
-  override func performKeyEquivalent(with e: NSEvent) -> Bool { true }              // swallow ⌘Q, ⌘W…
 }
 
 final class IceView: MTKView, MTKViewDelegate {
