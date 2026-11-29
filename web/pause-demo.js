@@ -31,7 +31,7 @@
     gl.viewport(0, 0, ice.width, ice.height); gl.uniform2f(U.size, W, H); gl.uniform2f(U.res, ice.width, ice.height); gl.uniform1f(U.grow, grow); gl.uniform1f(U.crack, crack); gl.uniform1f(U.seed, S.seed || 3); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const clearIce = () => { if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } else drawIce(0, 0); };
 
-  function size() { const r = root.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+  function size() { W = root.clientWidth; H = root.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
     game.width = W * dpr; game.height = H * dpr; const k = Math.min(dpr, 1.25); ice.width = W * k; ice.height = H * k; draw(); if (frozen) drawIce(1, 0); }
   const G = () => 2100 * Math.max(.3, H / 560);
   const K = () => Math.max(.4, Math.min(1, W / 1000));      // everything scales with the stage
@@ -47,16 +47,24 @@
     const px = W * .22, s = 30 * K(); g.save(); g.translate(px, gy - S.y - s / 2); g.rotate(S.y > 0 ? S.t * 7 : 0); g.fillStyle = '#ffe9a8'; g.fillRect(-s / 2, -s / 2, s, s); g.restore();
     g.fillStyle = '#fff'; g.font = '600 18px ui-monospace, Menlo, monospace'; g.fillText(String(Math.floor(S.score)).padStart(5, '0'), 22, 36); }
   function frame(now) { raf = 0; const dt = Math.min(.033, (now - (last || now)) / 1000); last = now;
-    if (!frozen && visible) { step(dt); draw(); }
+    if (!frozen && live()) { step(dt); draw(); }
     if (iceT >= 0) { const t = (now - iceT) / 1000;
       if (cracking) { const c = Math.min(1, t / .6); drawIce(1, Math.max(.001, c)); if (c >= 1) { iceT = -1; cracking = false; clearIce(); } }
       else { const x = Math.min(1, t / .9); drawIce(1 - Math.pow(1 - x, 3), 0); if (x >= 1) iceT = -1; } }
-    if ((visible && !frozen && !calm) || iceT >= 0) raf = requestAnimationFrame(frame); }
+    if ((live() && !frozen && !calm) || iceT >= 0) raf = requestAnimationFrame(frame); }
+  // On the home page it's one of several demos: don't run while another one is showing.
+  const live = () => visible && !root.closest('[hidden]');
   const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
   function toggle() { frozen = !frozen; root.classList.toggle('is-frozen', frozen); root.setAttribute('aria-pressed', frozen); hint.textContent = frozen ? root.dataset.resume : root.dataset.pause;
     if (frozen) { S.seed = Math.random() * 60; cracking = false; } else cracking = true;
     if (calm) { frozen ? drawIce(1, 0) : clearIce(); cracking = false; return; }
     iceT = performance.now(); run(); }
+  root.pauseDemo = {
+    start: run,
+    set(on, instant) {
+      if (instant) { frozen = on; iceT = -1; cracking = false; root.classList.toggle('is-frozen', on); root.setAttribute('aria-pressed', on); hint.textContent = on ? root.dataset.resume : root.dataset.pause; on ? drawIce(1, 0) : clearIce(); run(); } else if (on !== frozen) toggle();
+    },
+  };
   root.addEventListener('click', toggle);
   root.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) run(); }, { threshold: .2 }).observe(root);

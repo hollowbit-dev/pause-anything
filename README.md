@@ -35,7 +35,7 @@ Tried another? [Tell us](https://github.com/hollowbit-dev/pause-anything/issues)
 - macOS apps, terminals and Steam itself are blocked for safety.
 - A frozen game keeps its memory. Resume it before you shut down, or unsaved progress is lost.
 - Switching away from a fullscreen Windows game with ⌘Tab may minimise it when it wakes, as it normally does.
-- The Intel version is built but untested.
+- Not tested yet: Intel Macs, controllers, two monitors and sleep.
 
 ## How it works
 
