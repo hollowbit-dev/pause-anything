@@ -33,16 +33,18 @@
 
   function size() { const r = root.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
     game.width = W * dpr; game.height = H * dpr; const k = Math.min(dpr, 1.25); ice.width = W * k; ice.height = H * k; draw(); if (frozen) drawIce(1, 0); }
+  const G = () => 2100 * Math.max(.3, H / 560);
+  const K = () => Math.max(.4, Math.min(1, W / 1000));      // everything scales with the stage
   function step(dt) { S.t += dt; const ground = H * .78, speed = W * .42;
-    if (!S.rocks.length || S.rocks[S.rocks.length - 1].x < W * .55) S.rocks.push({ x: W + 40, w: 18 + Math.random() * 22, h: 26 + Math.random() * 34 });
+    if (!S.rocks.length || S.rocks[S.rocks.length - 1].x < W * .55) S.rocks.push({ x: W + 40, w: (18 + Math.random() * 22) * K(), h: (26 + Math.random() * 34) * K() });
     for (const r of S.rocks) r.x -= speed * dt; S.rocks = S.rocks.filter((r) => r.x > -60);
-    const near = S.rocks.find((r) => r.x + r.w > W * .22 - 16); if (S.y === 0 && near && near.x - W * .22 < speed * .2) S.vy = Math.sqrt(2 * 2100 * (H * .24));
-    if (S.y > 0 || S.vy > 0) { S.y += S.vy * dt; S.vy -= 2100 * dt; if (S.y <= 0) { S.y = 0; S.vy = 0; } } S.score += dt * 60; S.g = ground; }
+    const near = S.rocks.find((r) => r.x + r.w > W * .22 - 16 * K()); if (S.y === 0 && near && near.x - W * .22 < speed * .16 + 16 * K()) S.vy = Math.sqrt(2 * G() * (H * .24));
+    if (S.y > 0 || S.vy > 0) { S.y += S.vy * dt; S.vy -= G() * dt; if (S.y <= 0) { S.y = 0; S.vy = 0; } } S.score += dt * 60; S.g = ground; }
   function draw() { g.setTransform(dpr, 0, 0, dpr, 0, 0); const gy = H * .78, sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1c1533'); sky.addColorStop(.78, '#53306a'); sky.addColorStop(.781, '#17122a'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
     g.fillStyle = '#ffb47a'; g.beginPath(); g.arc(W * .74, H * .4, H * .13, 0, 7); g.fill();
     for (const [k, c, h] of [[.06, '#402a5e', .2], [.16, '#2c2049', .12]]) { g.fillStyle = c; for (let i = -1; i < 9; i++) { const b = W * .2, x = i * b - ((S.t * W * k) % b), u = h * H * (.7 + .3 * Math.sin((Math.floor(S.t * W * k / b) + i) * 2.4)); g.fillRect(x, gy - u, b * .72, u); } }
     g.fillStyle = '#ff5f7a'; for (const r of S.rocks) g.fillRect(r.x, gy - r.h, r.w, r.h);
-    const px = W * .22, s = 30; g.save(); g.translate(px, gy - S.y - s / 2); g.rotate(S.y > 0 ? S.t * 7 : 0); g.fillStyle = '#ffe9a8'; g.fillRect(-s / 2, -s / 2, s, s); g.restore();
+    const px = W * .22, s = 30 * K(); g.save(); g.translate(px, gy - S.y - s / 2); g.rotate(S.y > 0 ? S.t * 7 : 0); g.fillStyle = '#ffe9a8'; g.fillRect(-s / 2, -s / 2, s, s); g.restore();
     g.fillStyle = '#fff'; g.font = '600 18px ui-monospace, Menlo, monospace'; g.fillText(String(Math.floor(S.score)).padStart(5, '0'), 22, 36); }
   function frame(now) { raf = 0; const dt = Math.min(.033, (now - (last || now)) / 1000); last = now;
     if (!frozen && visible) { step(dt); draw(); }
