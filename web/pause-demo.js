@@ -57,8 +57,6 @@
     iceT = performance.now(); run(); }
   root.addEventListener('click', toggle);
   root.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-  let alt = 0; addEventListener('keydown', (e) => { alt = e.code === 'AltRight' && !e.repeat ? performance.now() : 0; });
-  addEventListener('keyup', (e) => { if (e.code === 'AltRight' && alt && performance.now() - alt < 350 && visible) { e.preventDefault(); toggle(); } alt = 0; });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) run(); }, { threshold: .2 }).observe(root);
   new ResizeObserver(size).observe(root); size(); for (let i = 0; i < 60; i++) step(.03); draw(); hint.textContent = root.dataset.pause;
 })();
