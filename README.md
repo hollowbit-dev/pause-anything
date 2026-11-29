@@ -1,9 +1,13 @@
 <p align="center"><img src="assets/icon.png" width="112" height="112" alt="Pause Anything icon"></p>
 <h1 align="center">Pause Anything</h1>
 <p align="center"><b>Pause any game on your Mac, even the ones you can't pause. Free.</b></p>
-<p align="center"><img src="assets/shot.png" width="880" alt="A fullscreen game frozen under a layer of ice"></p>
+<p align="center"><img src="assets/hero.png" width="880" alt="A game, half running and half frozen under ice, with the right Option key"></p>
 
-Tap the **right Option key** and the game in front freezes over. Cutscenes, boss fights, jumpscares. Tap again and the ice shatters and you're back where you were.
+Pause Anything is a free, open-source menu bar app that pauses any offline Mac or Windows game with one key, even in cutscenes and games with no pause button.
+
+Tap **right Option** and the game in front freezes over. Tap again, the ice shatters and you're back where you were.
+
+<p align="center"><img src="assets/demo.gif" width="800" alt="A game freezing over, then the ice shattering as it resumes"></p>
 
 - **Works on apps too**, if one is eating your battery.
 - **0% CPU while frozen**, in our tests.
