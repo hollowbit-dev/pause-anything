@@ -1,5 +1,4 @@
 import AppKit
-import HotKey
 
 if CommandLine.arguments.contains("--watchdog") { Watchdog.main() }
 
@@ -10,17 +9,15 @@ final class Session {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-  var item: NSStatusItem!, key: HotKey!, watchdog: Watchdog?
+  var item: NSStatusItem!, watchdog: Watchdog?
   var sessions: [pid_t: Session] = [:]
-  let tap = RightOptionTap()
-  let menu = NSMenu(), shield = KeyShield()
+  let tap = PauseTap()
+  let menu = NSMenu(), shield = KeyShield(), welcome = WelcomeWindow()
 
   func applicationDidFinishLaunching(_ n: Notification) {
     item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     menu.delegate = self; item.menu = menu
     watchdog = Watchdog()
-    key = HotKey(key: .p, modifiers: [.control, .option])
-    key.keyDownHandler = { [weak self] in self?.toggle() }
     shield.onEsc = { [weak self] in
       if let self, let a = NSWorkspace.shared.frontmostApplication, let s = self.sessions[a.processIdentifier] { self.thaw(s) }
     }
@@ -36,6 +33,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       }
     }
     refresh()
+    if !UserDefaults.standard.bool(forKey: "welcomed") {
+      UserDefaults.standard.set(true, forKey: "welcomed")
+      if ProcessInfo.processInfo.environment["PA_TEST"] == nil { welcome.show() }
+    }
   }
   func applicationWillTerminate(_ n: Notification) { for s in sessions.values { Freezer.thaw(s.procs) } }
 
@@ -115,15 +116,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
   func menuNeedsUpdate(_ m: NSMenu) {
     m.removeAllItems()
-    m.addItem(withTitle: "Tap right ⌥ (Option) to pause or resume (or ⌃⌥P)", action: nil, keyEquivalent: "")
+    m.addItem(withTitle: "Tap \(PauseKey.current.name) to pause or resume", action: nil, keyEquivalent: "")
     if !sessions.isEmpty { m.addItem(.separator()) }
     for s in sessions.values {
       let i = NSMenuItem(title: "Resume \(s.app.localizedName ?? "app")", action: #selector(resume(_:)), keyEquivalent: "")
       i.target = self; i.representedObject = s; m.addItem(i)
     }
     m.addItem(.separator())
+    let st = NSMenuItem(title: "Settings…", action: #selector(settings), keyEquivalent: ""); st.target = self; m.addItem(st)
     m.addItem(withTitle: "Quit (wakes everything)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
   }
+  @objc func settings() { welcome.show() }
   @objc func resume(_ i: NSMenuItem) { if let s = i.representedObject as? Session { thaw(s) } }
 }
 

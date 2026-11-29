@@ -1,8 +1,8 @@
 import AppKit
 
-/// One tap of the right ⌥ key on its own. It checks whether keys are down rather than listening to typing.
+/// One tap of the pause key (right ⌥ unless changed) on its own. It checks whether keys are down rather than listening to typing.
 /// A tap doesn't count if it was held, or if another key or the mouse was pressed meanwhile (⌥E, ⌥-click…).
-final class RightOptionTap {
+final class PauseTap {
   var onTap: (() -> Void)?
   private var timer: Timer?, downAt: TimeInterval = 0, down = false, spoiled = false
   private let src = CGEventSourceStateID.combinedSessionState
@@ -11,7 +11,7 @@ final class RightOptionTap {
   func start() {
     // Without this, App Nap slows the timer and taps get missed.
     awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching for the pause key")
-    poll(every: 1.0 / 50)
+    poll(every: 1.0 / 30)
   }
   private func poll(every s: TimeInterval) {
     timer?.invalidate()
@@ -28,17 +28,17 @@ final class RightOptionTap {
     return out
   }
   private func tick() {
-    let flags = CGEventSource.flagsState(src), now = flags.rawValue & 0x40 != 0   // 0x40 = right ⌥, 0x20 = left
+    let key = PauseKey.current, flags = CGEventSource.flagsState(src), now = flags.rawValue & key.bit != 0
     let t = ProcessInfo.processInfo.systemUptime
     if now && !down { down = true; downAt = t; spoiled = false; held = pressed(); poll(every: 1.0 / 120) }   // holding W while pausing is fine
     guard down else { return }
-    let mods = flags.intersection([.maskShift, .maskControl, .maskCommand, .maskSecondaryFn])
-    if !mods.isEmpty || flags.rawValue & 0x20 != 0 { spoiled = true }
+    let mods = flags.intersection([.maskShift, .maskControl, .maskCommand, .maskAlternate, .maskSecondaryFn]).subtracting(key.mask)
+    if !mods.isEmpty || flags.rawValue & key.twin != 0 { spoiled = true }
     let nowHeld = pressed()
     if !nowHeld.subtracting(held).isEmpty { spoiled = true }
     held.formIntersection(nowHeld)
     if !now {
-      down = false; poll(every: 1.0 / 50)
+      down = false; poll(every: 1.0 / 30)
       if !spoiled, t - downAt < 0.35 { onTap?() }
     }
   }
