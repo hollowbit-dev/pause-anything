@@ -12,6 +12,7 @@ final class Session {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var item: NSStatusItem!, key: HotKey!, watchdog: Watchdog?
   var sessions: [pid_t: Session] = [:]
+  let tap = RightCommandTap()
   let menu = NSMenu()
 
   func applicationDidFinishLaunching(_ n: Notification) {
@@ -20,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     watchdog = Watchdog()
     key = HotKey(key: .p, modifiers: [.control, .option])
     key.keyDownHandler = { [weak self] in self?.toggle() }
+    tap.onTap = { [weak self] in self?.toggle() }
+    tap.start()
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] n in
       if let a = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication { self?.drop(a.processIdentifier) }
     }
@@ -104,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
   func menuNeedsUpdate(_ m: NSMenu) {
     m.removeAllItems()
-    m.addItem(withTitle: "Pause or resume the app in front: ⌃⌥P", action: nil, keyEquivalent: "")
+    m.addItem(withTitle: "Tap right ⌘ to pause or resume (or ⌃⌥P)", action: nil, keyEquivalent: "")
     if !sessions.isEmpty { m.addItem(.separator()) }
     for s in sessions.values {
       let i = NSMenuItem(title: "Resume \(s.app.localizedName ?? "app")", action: #selector(resume(_:)), keyEquivalent: "")
