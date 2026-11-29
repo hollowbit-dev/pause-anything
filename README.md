@@ -25,7 +25,6 @@ Download the .dmg (arm64 for Apple Silicon, x64 for Intel) from the [latest rele
 |---|---|---|
 | Five Nights at Freddy's | Windows, fullscreen, through Wine | Works |
 | Doki Doki Literature Club | Mac | Works |
-| Last Show at Mr. Pip's | Mac (Electron) | Works |
 
 Tried another? [Tell us](https://github.com/hollowbit-dev/pause-anything/issues) and it goes on the list.
 
