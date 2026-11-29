@@ -12,7 +12,7 @@ final class Session {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var item: NSStatusItem!, key: HotKey!, watchdog: Watchdog?
   var sessions: [pid_t: Session] = [:]
-  let tap = RightCommandTap()
+  let tap = RightOptionTap()
   let menu = NSMenu()
 
   func applicationDidFinishLaunching(_ n: Notification) {
@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
   func menuNeedsUpdate(_ m: NSMenu) {
     m.removeAllItems()
-    m.addItem(withTitle: "Tap right ⌘ to pause or resume (or ⌃⌥P)", action: nil, keyEquivalent: "")
+    m.addItem(withTitle: "Tap right ⌥ (Option) to pause or resume (or ⌃⌥P)", action: nil, keyEquivalent: "")
     if !sessions.isEmpty { m.addItem(.separator()) }
     for s in sessions.values {
       let i = NSMenuItem(title: "Resume \(s.app.localizedName ?? "app")", action: #selector(resume(_:)), keyEquivalent: "")
