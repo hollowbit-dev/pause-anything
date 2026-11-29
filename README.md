@@ -13,7 +13,7 @@ Tap the **right Option key** and the game in front freezes over. Cutscenes, boss
 
 ## Install
 
-Download the .dmg from the [latest release](https://github.com/hollowbit-dev/pause-anything/releases/latest) and drag it to Applications. It isn't signed with Apple yet, so macOS blocks the first open: go to **System Settings → Privacy & Security** and click **Open Anyway**. Needs macOS 14 or later.
+Download the .dmg (arm64 for Apple Silicon, x64 for Intel) from the [latest release](https://github.com/hollowbit-dev/pause-anything/releases/latest) and drag it to Applications. It isn't signed with Apple yet, so macOS blocks the first open: go to **System Settings → Privacy & Security** and click **Open Anyway**. Needs macOS 14 or later.
 
 ## Tested games
 
