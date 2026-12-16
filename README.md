@@ -52,3 +52,5 @@ macOS can stop and continue a program (`SIGSTOP` and `SIGCONT`). Pause Anything 
 ```
 
 MIT licence. Made by [Hollowbit Studio](https://hollowbit.dev).
+
+Also from the maker: [Mendrail](https://mendrail.com/check), a free break test for apps built with AI tools.
