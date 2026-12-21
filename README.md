@@ -40,6 +40,10 @@ Tried another? [Tell us](https://github.com/hollowbit-dev/pause-anything/issues)
 
 macOS can stop and continue a program (`SIGSTOP` and `SIGCONT`). Pause Anything does that to the game and everything it started, and draws the ice on top. If you like the Terminal, `kill -STOP <pid>` is the same trick.
 
+## Support Hollowbit
+
+Pause Anything is free and always will be. If it saved you some time, you can leave a tip on [Ko-fi](https://ko-fi.com/hollowbit). It helps me keep making free apps.
+
 ## Thanks
 
 - [Universal Pause Button](https://github.com/ryanries/UniversalPauseButton) by Ryan Ries, which did this first on Windows. No code is shared, but the idea deserves the credit. On Windows? Use theirs.
